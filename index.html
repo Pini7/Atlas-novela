@@ -35,8 +35,10 @@ summary{cursor:pointer;padding:4px 0}
 @media(max-width:900px){.wr{grid-template-columns:1fr}.qp{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:62vh;z-index:6;background:var(--sf);border-top:1px solid var(--bd);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}main{padding-bottom:80px}}
 @media(max-width:760px){.grid{grid-template-columns:1fr}aside{border:0}body.det aside{display:none}body:not(.det) main{display:none}.back{display:inline-block}}
 .qp details details{margin:4px 0}.qp summary{font-size:14px}.wr>div:first-child{min-width:0}
+.bn{background:var(--ac2);color:var(--tx);padding:8px 14px;font-size:14px;border-bottom:1px solid var(--bd)}.bn button{margin-left:6px;padding:3px 9px}
 </style></head><body>
 <header><button class="back" onclick="sel=null;V=null;R()">←</button><h1>🚀 Atlas de la novela</h1><button onclick="sel=null;V='sum';R()">🔗</button><button onclick="nw()">+ Nuevo</button><button onclick="bk()">Copia</button></header>
+<div id="bn"></div>
 <div class="grid"><aside><input id="q" placeholder="Buscar…" oninput="Q=this.value;L()"><div class="chips" id="ch"></div><div id="ls"></div></aside><main id="mn"></main></div>
 <div id="md"></div>
 <script>
@@ -89,7 +91,7 @@ const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function add(t,n,a){const i={id:uid(),type:t,name:n||'Sin nombre',a:a||{},links:[]};S.items.push(i);sv();return i}
 seedMig();
 function nw(){md.innerHTML='<div class="modal" onclick="if(event.target==this)md.innerHTML=\'\'"><div><b>¿Qué quieres crear?</b><div class="chips">'+Object.keys(T).map(k=>`<button onclick="md.innerHTML='';sel=add('${k}').id;F='all';R()">${T[k][0]} ${T[k][1]}</button>`).join('')+'</div></div></div>'}
-function bk(){md.innerHTML='<div class="modal" onclick="if(event.target==this)md.innerHTML=\'\'"><div><b>Copia de seguridad</b><p class="mu">Tus datos se guardan en este navegador. Copia este texto y guárdalo en un archivo; para restaurar, pégalo aquí y pulsa Importar.</p><textarea id="bx" style="min-height:160px">'+E(JSON.stringify(S))+'</textarea><div class="row"><button onclick="bx.select();document.execCommand(\'copy\')">Seleccionar y copiar</button><button class="p" onclick="im()">Importar</button></div></div></div>'}
+function bk(){md.innerHTML='<div class="modal" onclick="if(event.target==this)md.innerHTML=\'\'"><div><b>Copia de seguridad</b><p class="mu">Tus datos se guardan en este navegador. Copia este texto y guárdalo en un archivo; para restaurar, pégalo aquí y pulsa Importar.</p><textarea id="bx" style="min-height:160px">'+E(JSON.stringify(S))+'</textarea><div class="row"><button onclick="bx.select();document.execCommand(\'copy\');S.bk=Date.now();sv();bnr();this.textContent=\'✓ Copiado\'">Seleccionar y copiar</button><button class="p" onclick="im()">Importar</button></div></div></div>'}
 function im(){try{const d=JSON.parse(bx.value);if(!Array.isArray(d.items))throw 0;S=d;sv();sel=null;md.innerHTML='';R()}catch(e){bx.style.borderColor='#c0392b'}}
 const rk=t=>t=='capitulo'?-1:Object.keys(T).indexOf(t);
 function L(){const c={};S.items.forEach(i=>c[i.type]=(c[i.type]||0)+1);
@@ -140,5 +142,6 @@ qq.map((x,k)=>{const t=x[0]=='!',lb=t?x.slice(1):x,rd=RF.has(i.id+':'+k);return`
 `<div class="card" id="lkb">${lnk(i)}</div><button class="d" onclick="dl('${i.id}')">${DL==i.id?'¿Seguro? Pulsa de nuevo: sus enlaces pasarán a texto normal':'Borrar ficha'}</button>`;
 mn.style.maxWidth='none';
 mn.innerHTML=`<div class="wr"><div>${form}</div><div class="qp"><details id="dq" ${innerWidth>900?'open':''}><summary><b>📖 Índice del lore</b></summary><input id="qs" placeholder="Buscar en el índice…" oninput="QS()" style="margin:8px 0"><div class="row"><select id="nt">${Object.keys(T).filter(k=>k!='capitulo').map(k=>`<option value="${k}">${T[k][0]} ${T[k][1]}</option>`).join('')}</select><button onclick="mk()">＋ Crear ficha</button></div><div class="mu" id="qm">Pulsa 🔗 Enlazar en cualquier recuadro, busca o abre una categoría y pulsa ＋ para insertar el enlace.</div><div id="qv"></div><div class="mu" style="margin-top:6px">Enlaces de esta ficha</div><div id="qc"></div><div id="qr" style="margin-top:8px"></div></details></div></div>`;QP();QS();wc()}
-R();
+function bnr(){if(!S.t0){S.t0=Date.now();sv()}const d=(Date.now()-(S.bk||S.t0))/864e5,sn=S.sn&&Date.now()-S.sn<864e5,n=Math.floor(d);bn.innerHTML=(d>=3&&!sn&&S.items.length)?`<div class="bn">⚠ ${S.bk?'Hace '+n+' días que no haces copia de seguridad.':'Aún no has hecho ninguna copia de seguridad.'} <button onclick="bk()">Hacer copia</button><button onclick="S.sn=Date.now();sv();bnr()">Más tarde</button></div>`:''}
+bnr();R();
 </script></body></html>
